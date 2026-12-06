@@ -353,6 +353,37 @@ describe(
       }
     });
 
+    test('an upstream redirect is passed back, never followed', async () => {
+      let targetHits = 0;
+      const u = Fastify({ logger: false });
+      u.get('/start', async (_req, reply) => reply.redirect('/target', 302));
+      u.get('/target', async () => {
+        targetHits += 1;
+        return 'followed';
+      });
+      await u.listen({ port: 0, host: '127.0.0.1' });
+      const uAddr = u.server.address();
+      const uPort = typeof uAddr === 'object' && uAddr ? uAddr.port : 0;
+      const app = await buildApp(cfg({}));
+      await app.listen({ port: 0, host: '127.0.0.1' });
+      try {
+        const addr = app.server.address();
+        const fPort = typeof addr === 'object' && addr ? addr.port : 0;
+        const res = await fetch(`http://127.0.0.1:${fPort}/x`, {
+          ...fetchOpts,
+          redirect: 'manual',
+          headers: { 'x-forward-url': `http://127.0.0.1:${uPort}/start` },
+        });
+        assert.equal(res.status, 302);
+        assert.equal(res.headers.get('location'), '/target');
+        await res.arrayBuffer();
+        assert.equal(targetHits, 0);
+      } finally {
+        await app.close();
+        await u.close();
+      }
+    });
+
     test('upstream timeout returns 504', async () => {
       const server = createServer(() => {});
       await new Promise<void>((resolve, reject) => {
