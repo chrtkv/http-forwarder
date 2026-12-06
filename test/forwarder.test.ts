@@ -249,6 +249,8 @@ describe(
       }
       const completed = lines.filter((l) => l.event === 'request_complete');
       assert.equal(completed.length, 1);
+      // Fastify's own per-request lines stay off: request_complete is the one line a relay gets.
+      assert.ok(!lines.some((l) => l.msg === 'incoming request' || l.msg === 'request completed'));
       assert.equal(completed[0].method, 'GET');
       assert.equal(completed[0].path, '/x');
       assert.equal(completed[0].statusCode, 200);
