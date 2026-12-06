@@ -1,13 +1,23 @@
-FROM node:26-alpine AS build
+FROM node:26-alpine AS base
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-RUN npm ci
+# Node 25+ no longer bundles corepack: install the fleet's pinned version (fleet-config node_global_packages).
+RUN npm install -g corepack@0.36.0 && corepack enable # review-gate: ok (package@version, not an e-mail address)
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+
+FROM base AS build
+
+RUN pnpm install --frozen-lockfile
 
 COPY tsconfig.json ./
 COPY src ./src
-RUN npm run build
+RUN pnpm run build
+
+FROM base AS prod-deps
+
+RUN pnpm install --frozen-lockfile --prod
 
 FROM node:26-alpine
 
@@ -15,9 +25,8 @@ WORKDIR /app
 
 RUN apk add --no-cache wget
 
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
-
+COPY package.json ./
+COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 
 RUN addgroup -g 1001 -S forwarder && adduser -S forwarder -u 1001 -G forwarder \

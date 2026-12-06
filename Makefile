@@ -1,19 +1,19 @@
 .PHONY: install lint lint-fix test dev docker-build up down
 
 install:
-	npm install
+	pnpm install
 
 lint:
-	npm run lint
+	pnpm run lint
 
 lint-fix:
-	npm run lint:fix
+	pnpm run lint:fix
 
 test:
-	npm test
+	pnpm test
 
 dev:
-	npm run dev
+	pnpm run dev
 
 docker-build:
 	docker compose build

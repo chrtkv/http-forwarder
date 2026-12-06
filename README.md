@@ -11,6 +11,7 @@ Internal-only Fastify service that forwards HTTP requests to a URL supplied in a
 ## Requirements
 
 - Node.js 24+
+- pnpm (the version is pinned in `package.json`'s `packageManager`; on Node 25+ install corepack first: `npm install -g corepack && corepack enable`)
 
 ## Configuration
 
@@ -57,7 +58,7 @@ make docker-build
 make up
 ```
 
-The image compiles TypeScript in a build stage (`npm run build`) and runs `node dist/server.js`; `tsx` is a dev dependency, used only by `make dev` and `make test`.
+The image compiles TypeScript in a build stage (`pnpm run build`) and runs `node dist/server.js`; `tsx` is a dev dependency, used only by `make dev` and `make test`.
 
 The published host port and the process listen port inside the container both follow **`PORT`** (default `3000`). Compose publishes the port on **`127.0.0.1` only**: remote clients should come through a reverse proxy on the host (TLS, client allowlist). Requests from the host reach the container from the Docker network's gateway address (e.g. `172.20.0.1`): put that address in `TRUST_PROXY`, have the proxy set `X-Forwarded-For` to the client address (nginx: `proxy_set_header X-Forwarded-For $remote_addr;`), and list the real clients in `TRUSTED_IPS`.
 

@@ -2,6 +2,7 @@
   "name": "forwarder",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "pnpm@12.8.1",
   "type": "module",
   "engines": {
     "node": ">=24"
