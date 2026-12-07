@@ -1,2 +1,13 @@
 allowBuilds:
   "esbuild@0.28.2": true # review-gate: ok (package@version, not an e-mail address)
+
+# Install only versions published at least 7 days ago (minutes); exceptions: gp-docs infra/dependency-updates.md
+minimumReleaseAge: 10080
+
+minimumReleaseAgeExclude:
+  # Locked on or before 2026-12-08 under the old one-day minimum; drop these lines after 2026-12-15.
+  - "fast-json-stringify@7.3.12"
+  - "flatted@3.6.1"
+  - "globals@17.15.0"
+  - "minimatch@11.0.10"
+  - "undici@8.14.1"
