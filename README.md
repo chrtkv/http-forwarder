@@ -10,8 +10,9 @@ Internal-only Fastify service that forwards HTTP requests to a URL supplied in a
 
 ## Requirements
 
-- Node.js 24+
-- pnpm (the version is pinned in `package.json`'s `packageManager`; on Node 25+ install corepack first: `npm install -g corepack && corepack enable`)
+- Node.js 26, the fleet's one major (the image is `node:26-alpine`; `engines` still accepts 24+)
+- pnpm through corepack, at the version in `package.json`'s `packageManager`. Node 25+ bundles no corepack: install the
+  fleet's pinned one first, `npm install -g corepack@0.36.0 && corepack enable`, as the Dockerfile does<!-- review-gate: ok (package@version, not an e-mail address) -->
 
 ## Configuration
 
@@ -37,7 +38,7 @@ make install
 TRUSTED_IPS=127.0.0.1 make dev
 ```
 
-With a `.env` file, Node 20+ can load it for local runs, e.g. `NODE_OPTIONS='--env-file=.env' pnpm dev` (or export variables from `.env` in your shell). Docker Compose loads `.env` by itself when you use `docker compose`; no extra flag.
+With a `.env` file, Node can load it for local runs, e.g. `NODE_OPTIONS='--env-file=.env' pnpm dev` (or export variables from `.env` in your shell). Docker Compose loads `.env` by itself when you use `docker compose`; no extra flag.
 
 Example:
 
