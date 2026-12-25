@@ -63,9 +63,9 @@ The image compiles TypeScript in a build stage (`pnpm run build`) and runs `node
 
 The published host port and the process listen port inside the container both follow **`PORT`** (default `3000`). Compose publishes the port on **`127.0.0.1` only**: remote clients should come through a reverse proxy on the host (TLS, client allowlist). Requests from the host reach the container from the Docker network's gateway address (e.g. `172.20.0.1`): put that address in `TRUST_PROXY`, have the proxy set `X-Forwarded-For` to the client address (nginx: `proxy_set_header X-Forwarded-For $remote_addr;`), and list the real clients in `TRUSTED_IPS`.
 
-Compose includes an [autoheal](https://hub.docker.com/r/willfarrell/autoheal) sidecar that restarts unhealthy containers. Set `TRUSTED_IPS` to include every client that may call the forwarder. **`GET` heartbeat requests skip the IP whitelist** (other methods on that path do not), so Docker health checks do not require listing `127.0.0.1` unless you also hit other routes from localhost.
+Docker does not restart a container that hangs without exiting: it only marks it unhealthy. The container carries the label `autoheal=true` for a watcher on the host, such as a systemd timer that runs `docker restart` on what `docker ps --filter health=unhealthy --filter label=autoheal=true` lists; Compose itself starts none. Set `TRUSTED_IPS` to include every client that may call the forwarder. **`GET` heartbeat requests skip the IP whitelist** (other methods on that path do not), so Docker health checks do not require listing `127.0.0.1` unless you also hit other routes from localhost.
 
-Both containers log through the `json-file` driver with rotation: up to `LOG_MAX_FILE` files (default `5`) of `LOG_MAX_SIZE` each (default `10m`), so `docker logs` reaches back only that far.
+The container logs through the `json-file` driver with rotation: up to `LOG_MAX_FILE` files (default `5`) of `LOG_MAX_SIZE` each (default `10m`), so `docker logs` reaches back only that far.
 
 ## Development
 

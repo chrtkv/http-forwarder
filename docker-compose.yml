@@ -34,14 +34,6 @@ services:
       retries: ${HEALTHCHECK_RETRIES:-3}
       start_period: ${HEALTHCHECK_START_PERIOD:-10s}
     labels:
+      # For the host's own watcher, which restarts unhealthy containers with this label (README, "Docker").
       autoheal: "true"
-    logging: *logging
-
-  autoheal:
-    # The `latest` build of 2026-12-18, pinned by digest: no numbered release since 1.2.0 (2021). Raise it by hand,
-    # to a build at least 7 days old (gp-docs infra/dependency-updates.md).
-    image: willfarrell/autoheal@sha256:291f745bbb6113d2bdad7be8c2b4fc48e74995d1bcbb8e18fa74690de09f9730
-    restart: unless-stopped
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
     logging: *logging
